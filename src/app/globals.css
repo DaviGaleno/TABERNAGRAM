@@ -11,3 +11,34 @@
 .result-grid{grid-template-columns:repeat(3,1fr)}.result-card{text-align:center}.result-card img{width:130px;height:130px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}.result-card h3{color:var(--gold-light);font-family:Georgia,serif}.result-card strong{display:block;font-size:22px}.tie{color:#d3b574;font-size:12px;text-transform:uppercase}
 @keyframes lightSweep{to{transform:translateX(-50%) rotate(4deg)}}@keyframes dust{to{background-position:0 220px}}
 @media(max-width:800px){.curtain{width:12%}.topnav>div{gap:12px}.topnav>div a:first-child{display:none}.hero h1{font-size:52px}.category-grid,.nominee-grid{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:1fr 1fr}.admin-grid{grid-template-columns:1fr}.admin-sidebar{border-right:0;border-bottom:1px solid #30291f}.admin-sidebar button{display:inline-block;width:auto}.nominee-card img{width:90px;height:90px}}@media(max-width:520px){.topnav{padding:0 16px}.topnav>div a{font-size:9px}.brand{font-size:14px}.hero h1{font-size:42px}.eyebrow{letter-spacing:.22em}.nominee-grid,.category-grid,.result-grid{grid-template-columns:1fr}.panel-wrap{padding:32px 16px}}
+.ceremony-stage{isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#261b11 0,#100d0a 48%,#050505 100%)}
+.ceremony-curtain{position:absolute;z-index:3;top:0;bottom:0;width:51%;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 12px,transparent 12px 30px),linear-gradient(90deg,#210606,#691313 28%,#8d1b19 53%,#50100e 82%,#240605);box-shadow:0 0 50px #000;transition:transform 1.8s cubic-bezier(.72,0,.22,1)}
+.ceremony-curtain-left{left:0;border-right:3px solid rgba(214,173,91,.38)}
+.ceremony-curtain-right{right:0;border-left:3px solid rgba(214,173,91,.38)}
+.curtains-open .ceremony-curtain-left{transform:translateX(-102%)}
+.curtains-open .ceremony-curtain-right{transform:translateX(102%)}
+.ceremony-controls{position:absolute;z-index:8;top:22px;right:24px;display:flex;align-items:center;gap:14px}
+.sound-toggle{border:1px solid rgba(214,173,91,.55);background:rgba(13,10,7,.88);color:var(--gold-light);padding:10px 14px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.volume-control{display:flex;align-items:center;gap:8px;color:#d4c7ae;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.volume-control input{width:86px;accent-color:var(--gold)}
+.ceremony-content{position:relative;z-index:2;width:min(900px,92vw);padding:90px 20px 36px}
+.ceremony-content h2{animation:ceremonyTitle 1s ease both;text-shadow:0 0 35px rgba(214,173,91,.22)}
+.ceremony-nominees{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:32px auto 0}
+.ceremony-candidate{opacity:0;animation:nomineeArrival .65s ease forwards}
+.ceremony-candidate:nth-child(odd){background:linear-gradient(145deg,#241a10,#100d0a)}
+.custom-nominees .ceremony-candidate{border-color:rgba(214,173,91,.7);font-size:clamp(17px,2.4vw,25px)}
+.suspense-message{position:absolute;z-index:5;width:min(850px,90vw);text-align:center;animation:suspensePulse 1.8s ease-in-out infinite alternate}
+.suspense-message h2{font-family:Georgia,serif;color:var(--gold-light);font-size:clamp(36px,7vw,72px);text-shadow:0 0 32px rgba(214,173,91,.4)}
+.winner-reveal{animation:winnerEntrance 1.2s cubic-bezier(.16,1,.3,1) both}
+.winner-photo{display:block;margin:10px auto 24px;animation:winnerEntrance 1s cubic-bezier(.16,1,.3,1) both}
+.winner-reveal .primary{margin-top:12px}
+.ceremony-mvp{background:radial-gradient(ellipse at 50% 48%,#4a3015 0,#1b1109 44%,#050505 100%)}
+.ceremony-mvp .ceremony-curtain{background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 12px,transparent 12px 30px),linear-gradient(90deg,#270505,#771513 32%,#a01f1a 52%,#57100d 84%,#250505)}
+.ceremony-finale h2{font-size:clamp(44px,8vw,88px)}
+.ceremony-finale p:not(.eyebrow){color:#ded3bf}
+@keyframes ceremonyTitle{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes nomineeArrival{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes winnerEntrance{from{opacity:0;transform:scale(.88) translateY(15px);filter:blur(8px)}to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
+@keyframes suspensePulse{from{opacity:.68;transform:scale(.985)}to{opacity:1;transform:scale(1.015)}}
+@media(max-width:520px){.ceremony-controls{top:12px;right:12px;gap:7px}.sound-toggle{padding:8px;font-size:9px}.volume-control{gap:4px;font-size:9px}.volume-control input{width:58px}.ceremony-content{padding-top:78px}.ceremony-candidate{margin:4px;padding:12px}.ceremony-curtain{width:55%}}
+@media(prefers-reduced-motion:reduce){.ceremony-curtain,.ceremony-content h2,.ceremony-candidate,.winner-reveal,.winner-photo,.suspense-message{animation:none;transition:none;opacity:1;transform:none;filter:none}}
