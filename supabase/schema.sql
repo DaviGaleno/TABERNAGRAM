@@ -88,7 +88,7 @@ create or replace function is_admin() returns boolean language sql stable securi
 $$;
 
 create or replace function validate_voter_code(p_code text)
-returns table(participant_id uuid, session_token text) language plpgsql security definer set search_path=public as $$
+returns table(participant_id uuid, session_token text) language plpgsql security definer set search_path=public,extensions as $$
 declare v_participant uuid; v_token text;
 begin
   if coalesce(p_code,'')='' then raise exception 'Código inválido'; end;
@@ -104,7 +104,7 @@ end;
 $$;
 
 create or replace function set_participant_code(p_participant_id uuid,p_code text)
-returns void language plpgsql security definer set search_path=public as $$
+returns void language plpgsql security definer set search_path=public,extensions as $$
 begin
   if not is_admin() then raise exception 'Acesso negado'; end;
   update participants set
