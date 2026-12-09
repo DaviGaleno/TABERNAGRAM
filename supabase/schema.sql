@@ -91,11 +91,15 @@ create or replace function validate_voter_code(p_code text)
 returns table(participant_id uuid, session_token text) language plpgsql security definer set search_path=public,extensions as $$
 declare v_participant uuid; v_token text;
 begin
-  if coalesce(p_code,'')='' then raise exception 'Código inválido'; end;
+  if coalesce(p_code,'')='' then
+    raise exception 'Código inválido';
+  end if;
   select id into v_participant from participants
    where code_revoked=false and active=true
      and code_hash=encode(digest(upper(trim(p_code)),'sha256'),'hex');
-  if v_participant is null then raise exception 'Código inválido'; end;
+  if v_participant is null then
+    raise exception 'Código inválido';
+  end if;
   v_token := encode(gen_random_bytes(32),'hex');
   insert into voter_sessions(token,participant_id,expires_at)
   values(v_token,v_participant,now()+interval '12 hours');
@@ -106,7 +110,9 @@ $$;
 create or replace function set_participant_code(p_participant_id uuid,p_code text)
 returns void language plpgsql security definer set search_path=public,extensions as $$
 begin
-  if not is_admin() then raise exception 'Acesso negado'; end;
+  if not is_admin() then
+    raise exception 'Acesso negado';
+  end if;
   update participants set
     code_hash=encode(digest(upper(trim(p_code)),'sha256'),'hex'),
     code_revoked=false
@@ -117,7 +123,9 @@ $$;
 create or replace function revoke_participant_code(p_participant_id uuid)
 returns void language plpgsql security definer set search_path=public as $$
 begin
-  if not is_admin() then raise exception 'Acesso negado'; end;
+  if not is_admin() then
+    raise exception 'Acesso negado';
+  end if;
   update participants set code_revoked=true where id=p_participant_id;
   delete from voter_sessions where participant_id=p_participant_id;
 end;
@@ -134,12 +142,20 @@ create or replace function cast_vote(p_session_token text,p_category_id uuid,p_n
 returns void language plpgsql security definer set search_path=public as $$
 declare v_participant uuid;
 begin
-  if not voting_is_open() then raise exception 'A votação está encerrada'; end;
+  if not voting_is_open() then
+    raise exception 'A votação está encerrada';
+  end if;
   select participant_id into v_participant from voter_sessions
    where token=p_session_token and expires_at>now();
-  if v_participant is null then raise exception 'Sessão inválida'; end;
-  if not exists(select 1 from nominees n where n.id=p_nominee_id and n.category_id=p_category_id)
-  then raise exception 'Candidato inválido'; end;
+  if v_participant is null then
+    raise exception 'Sessão inválida';
+  end if;
+  if not exists(
+    select 1 from nominees n
+    where n.id=p_nominee_id and n.category_id=p_category_id
+  ) then
+    raise exception 'Candidato inválido';
+  end if;
   insert into votes(participant_id,category_id,nominee_id)
   values(v_participant,p_category_id,p_nominee_id)
   on conflict(participant_id,category_id) do update set nominee_id=excluded.nominee_id,updated_at=now();
@@ -150,7 +166,9 @@ create or replace function calculate_results(p_force boolean default false)
 returns void language plpgsql security definer set search_path=public as $$
 declare c record; v_winners uuid[]; v_rankings jsonb; v_total int;
 begin
-  if not is_admin() then raise exception 'Acesso negado'; end;
+  if not is_admin() then
+    raise exception 'Acesso negado';
+  end if;
   for c in select * from categories where active=true loop
     select count(*) into v_total from votes where category_id=c.id;
     select jsonb_agg(jsonb_build_object(
