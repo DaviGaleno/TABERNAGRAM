@@ -193,7 +193,6 @@ alter table votes enable row level security;
 alter table voter_sessions enable row level security;
 alter table admin_accounts enable row level security;
 
-create policy public_read_participants on participants for select using (true);
 create policy public_read_categories on categories for select using (active=true);
 create policy public_read_nominees on nominees for select using (true);
 create policy admin_participants on participants for all using(is_admin()) with check(is_admin());
