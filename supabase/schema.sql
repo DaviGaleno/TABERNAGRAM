@@ -96,11 +96,11 @@ begin
   end if;
   select id into v_participant from participants
    where code_revoked=false and active=true
-     and code_hash=encode(digest(upper(trim(p_code)),'sha256'),'hex');
+     and code_hash=encode(extensions.digest(upper(trim(p_code)),'sha256'::text),'hex');
   if v_participant is null then
     raise exception 'Código inválido';
   end if;
-  v_token := encode(gen_random_bytes(32),'hex');
+  v_token := encode(extensions.gen_random_bytes(32),'hex');
   insert into voter_sessions(token,participant_id,expires_at)
   values(v_token,v_participant,now()+interval '12 hours');
   return query select v_participant,v_token;
@@ -114,7 +114,7 @@ begin
     raise exception 'Acesso negado';
   end if;
   update participants set
-    code_hash=encode(digest(upper(trim(p_code)),'sha256'),'hex'),
+    code_hash=encode(extensions.digest(upper(trim(p_code)),'sha256'::text),'hex'),
     code_revoked=false
   where id=p_participant_id;
 end;
