@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Crown } from "lucide-react";
+import { ArrowRight, Crown } from "lucide-react";
+import { VotingCountdown } from "@/components/home/VotingCountdown";
 
 export default function Home() {
   const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
@@ -21,10 +22,7 @@ export default function Home() {
         <div className="laurel">✦</div>
         <h1>TABERNAGRAM</h1>
         <p className="hero-subtitle">A noite em que o grupo entra para a história</p>
-        <div className="countdown-card">
-          <CalendarDays size={18} />
-          <div><small>Período oficial de votação</small><strong>Definido pela organização</strong></div>
-        </div>
+        <VotingCountdown />
         <Link className="gold-button" href="/voting">Participar da votação <ArrowRight size={18} /></Link>
         {!configured && (
           <div className="setup-alert">Supabase ainda não configurado. Copie <code>.env.example</code>, adicione as variáveis e execute <code>supabase/schema.sql</code>.</div>

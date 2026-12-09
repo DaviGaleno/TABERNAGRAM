@@ -1,7 +1,17 @@
-insert into participants(name,slug,sort_order) values
-('Daleno','daleno',1),('Willia','willia',2),('Koelho','koelho',3),('Lais','lais',4),
-('Bibizinha','bibizinha',5),('goulef','goulef',6),('nerpion','nerpion',7),('Super jô','super-jo',8)
-on conflict(slug) do update set name=excluded.name,sort_order=excluded.sort_order;
+insert into participants(name,slug,photo_url,sort_order) values
+('Daleno','daleno','/images/participants/daleno.png',1),
+('Willia','willia','/images/participants/willia.png',2),
+('Koelho','koelho','/images/participants/koelho.png',3),
+('Lais','lais','/images/participants/lais.png',4),
+('Bibizinha','bibizinha','/images/participants/bibizinha.png',5),
+('goulef','goulef','/images/participants/goulef.png',6),
+('nerpion','nerpion','/images/participants/nerpion.png',7),
+('Super jô','super-jo','/images/participants/super-jo.png',8)
+on conflict(slug) do update set name=excluded.name,photo_url=excluded.photo_url,sort_order=excluded.sort_order;
+
+insert into settings(key,value) values
+  ('voting', '{"opens_at":"2026-12-09T00:00:00-03:00","closes_at":"2026-12-25T23:59:59-03:00","manual_closed":false}'::jsonb)
+  on conflict(key) do update set value=excluded.value,updated_at=now();
 
 insert into categories(name,kind,position,is_main) values
 ('Cancelado do Ano','individual',1,false),
