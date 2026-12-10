@@ -3,8 +3,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
+import { useSiteAudio } from "@/components/audio/SiteAudioProvider";
 
 type CeremonyResult = {
   category_id: string;
@@ -13,126 +14,16 @@ type CeremonyResult = {
   categories: { name: string; kind: string; position: number };
 };
 
-function createNoiseBuffer(context: AudioContext, duration: number) {
-  const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
-  const channel = buffer.getChannelData(0);
-  for (let i = 0; i < channel.length; i++) channel[i] = Math.random() * 2 - 1;
-  return buffer;
-}
-
 export default function CeremonyPage() {
   const router = useRouter();
   const supabase = createClient();
-  const audioContext = useRef<AudioContext | null>(null);
-  const masterGain = useRef<GainNode | null>(null);
-  const noiseBuffer = useRef<AudioBuffer | null>(null);
-  const soundEnabledRef = useRef(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
-  const [volume, setVolume] = useState(0.65);
+  const { playEffect } = useSiteAudio();
   const [rows, setRows] = useState<CeremonyResult[]>([]);
   const [winnerPhotos, setWinnerPhotos] = useState<Record<string, string>>({});
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<"intro" | "category" | "suspense" | "winner">("intro");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-
-  function toggleSound() {
-    let context = audioContext.current;
-    if (!context) {
-      context = new window.AudioContext();
-      const gain = context.createGain();
-      gain.gain.value = 0;
-      gain.connect(context.destination);
-      audioContext.current = context;
-      masterGain.current = gain;
-      noiseBuffer.current = createNoiseBuffer(context, 0.08);
-    }
-
-    const enabled = !soundEnabledRef.current;
-    soundEnabledRef.current = enabled;
-    setSoundEnabled(enabled);
-    masterGain.current?.gain.setTargetAtTime(enabled ? volume : 0, context.currentTime, 0.05);
-    if (enabled) void context.resume();
-  }
-
-  function playDrumRoll() {
-    const context = audioContext.current;
-    const output = masterGain.current;
-    const noise = noiseBuffer.current;
-    if (!soundEnabledRef.current || !context || !output || !noise) return;
-
-    let offset = 0;
-    for (let hit = 0; hit < 27; hit++) {
-      const at = context.currentTime + 0.04 + offset;
-      const step = 0.2 - hit * 0.0045;
-      const drum = context.createOscillator();
-      const drumGain = context.createGain();
-      drum.type = "sine";
-      drum.frequency.setValueAtTime(95, at);
-      drum.frequency.exponentialRampToValueAtTime(48, at + 0.11);
-      drumGain.gain.setValueAtTime(0.0001, at);
-      drumGain.gain.exponentialRampToValueAtTime(0.24, at + 0.008);
-      drumGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
-      drum.connect(drumGain);
-      drumGain.connect(output);
-      drum.start(at);
-      drum.stop(at + 0.15);
-
-      const rattle = context.createBufferSource();
-      const filter = context.createBiquadFilter();
-      const rattleGain = context.createGain();
-      rattle.buffer = noise;
-      filter.type = "bandpass";
-      filter.frequency.value = 1700;
-      filter.Q.value = 0.8;
-      rattleGain.gain.setValueAtTime(0.0001, at);
-      rattleGain.gain.exponentialRampToValueAtTime(0.13, at + 0.006);
-      rattleGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.055);
-      rattle.connect(filter);
-      filter.connect(rattleGain);
-      rattleGain.connect(output);
-      rattle.start(at);
-      rattle.stop(at + 0.06);
-      offset += step;
-    }
-  }
-
-  function playApplause() {
-    const context = audioContext.current;
-    const output = masterGain.current;
-    const noise = noiseBuffer.current;
-    if (!soundEnabledRef.current || !context || !output || !noise) return;
-
-    const start = context.currentTime + 0.06;
-    for (let clap = 0; clap < 105; clap++) {
-      const at = start + Math.random() * 3.4;
-      const source = context.createBufferSource();
-      const filter = context.createBiquadFilter();
-      const envelope = context.createGain();
-      source.buffer = noise;
-      filter.type = "bandpass";
-      filter.frequency.value = 850 + Math.random() * 2200;
-      filter.Q.value = 0.7;
-      envelope.gain.setValueAtTime(0.0001, at);
-      envelope.gain.exponentialRampToValueAtTime(0.18 + Math.random() * 0.22, at + 0.004);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, at + 0.045 + Math.random() * 0.04);
-      source.connect(filter);
-      filter.connect(envelope);
-      envelope.connect(output);
-      source.start(at);
-      source.stop(at + 0.09);
-    }
-  }
-
-  useEffect(() => {
-    if (masterGain.current && audioContext.current) {
-      masterGain.current.gain.setTargetAtTime(
-        soundEnabled ? volume : 0,
-        audioContext.current.currentTime,
-        0.05,
-      );
-    }
-  }, [soundEnabled, volume]);
 
   useEffect(() => {
     let cancelled = false;
@@ -207,8 +98,8 @@ export default function CeremonyPage() {
   }, [index, rows]);
 
   useEffect(() => {
-    if (phase === "suspense") playDrumRoll();
-    if (phase === "winner") playApplause();
+    if (phase === "suspense") playEffect("tambor");
+    if (phase === "winner") playEffect("palmas");
   }, [phase, index]);
 
   useEffect(() => {
@@ -248,9 +139,6 @@ export default function CeremonyPage() {
   if (index >= rows.length) {
     return (
       <main className="ceremony">
-        <div className="ceremony-controls">
-          <button className="sound-toggle" onClick={toggleSound}>{soundEnabled ? "Som ativado" : "Ativar som"}</button>
-        </div>
         <div className="ceremony-content ceremony-finale">
           <p className="eyebrow">TABERNAGRAM · primeira edição</p>
           <h2>Obrigado por votar</h2>
@@ -276,23 +164,6 @@ export default function CeremonyPage() {
     <main className={`ceremony ceremony-stage ${curtainsClosed ? "curtains-closed" : "curtains-open"} ${isMvp ? "ceremony-mvp" : ""}`}>
       <div className="ceremony-curtain ceremony-curtain-left" aria-hidden="true" />
       <div className="ceremony-curtain ceremony-curtain-right" aria-hidden="true" />
-      <div className="ceremony-controls">
-        <button className="sound-toggle" onClick={toggleSound} aria-pressed={soundEnabled}>
-          {soundEnabled ? "Som ativado" : "Ativar som"}
-        </button>
-        <label className="volume-control">
-          Volume
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            value={volume}
-            onChange={(event) => setVolume(Number(event.target.value))}
-            aria-label="Volume dos efeitos sonoros"
-          />
-        </label>
-      </div>
       {phase === "suspense" && (
         <div className="suspense-message">
           <p className="eyebrow">{isMvp ? "o grande prêmio da noite" : "e o prêmio vai para…"}</p>

@@ -28,6 +28,10 @@ Os códigos são armazenados como SHA-256 no banco. Votos são enviados por RPC 
 
 Adicione arquivos em `public/images/participants/`: `daleno.png`, `willia.png`, `koelho.png`, `lais.png`, `bibizinha.png`, `goulef.png`, `nerpion.png` e `super-jo.png`.
 
+## Áudio
+
+Coloque `musica.mp3`, `tambor.mp3` e `palmas.mp3` em `public/sounds/`. A trilha fica em loop entre as páginas depois que o visitante ativa o áudio; os efeitos de suspense e aplausos tocam durante a cerimônia. A ativação inicial é necessária devido às regras de reprodução automática dos navegadores.
+
 ## Build e deploy
 
 ```bash
