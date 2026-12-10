@@ -16,11 +16,12 @@ type CeremonyResult = {
 
 export default function CeremonyPage() {
   const router = useRouter();
-  const supabase = createClient();
+  const [supabase] = useState(() => createClient());
   const { playEffect } = useSiteAudio();
   const [rows, setRows] = useState<CeremonyResult[]>([]);
   const [winnerPhotos, setWinnerPhotos] = useState<Record<string, string>>({});
   const [index, setIndex] = useState(0);
+  const [finished, setFinished] = useState(false);
   const [phase, setPhase] = useState<"intro" | "category" | "suspense" | "winner">("intro");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -109,14 +110,19 @@ export default function CeremonyPage() {
   }, [phase, index, rows]);
 
   useEffect(() => {
-    if (!rows.length || index < rows.length) return;
+    if (!rows.length || index < rows.length || finished) return;
+    setFinished(true);
+  }, [index, rows.length, finished]);
+
+  useEffect(() => {
+    if (!finished) return;
     const home = window.setTimeout(() => router.replace("/"), 6000);
     return () => window.clearTimeout(home);
-  }, [index, rows.length, router]);
+  }, [finished, router]);
 
   function advance() {
     if (index < rows.length - 1) setIndex((value) => value + 1);
-    else setIndex(rows.length);
+    else setFinished(true);
   }
 
   if (error) {
@@ -136,7 +142,7 @@ export default function CeremonyPage() {
     return <main className="ceremony"><div className="ceremony-content"><h2>A cerimônia aguarda os resultados</h2></div></main>;
   }
 
-  if (index >= rows.length) {
+  if (finished || index >= rows.length) {
     return (
       <main className="ceremony">
         <div className="ceremony-content ceremony-finale">
@@ -201,7 +207,7 @@ export default function CeremonyPage() {
             <h2>{winners.map((winner) => winner.name).join(" & ") || "Sem votos"}</h2>
             {winners[0] && <p>{winners[0].votes} votos · {winners[0].percentage}%</p>}
             <button className="primary" onClick={advance}>
-              {index === rows.length - 1 ? "Encerrar cerimônia" : "Próxima categoria"}
+              Próxima categoria
             </button>
           </div>
         )}
