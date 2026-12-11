@@ -44,9 +44,12 @@ create table if not exists settings (
 create table if not exists ceremony_settings (
   id boolean primary key default true,
   released boolean not null default false,
+  scheduled_at timestamptz,
   released_at timestamptz,
   updated_at timestamptz not null default now()
 );
+alter table ceremony_settings
+  add column if not exists scheduled_at timestamptz;
 
 create table if not exists votes (
   participant_id uuid not null references participants(id) on delete cascade,
@@ -220,8 +223,14 @@ create policy admin_settings on settings for all using(is_admin()) with check(is
 create policy public_voting_settings on settings for select using(key='voting');
 create policy public_ceremony_settings on ceremony_settings for select using(released=true);
 create policy admin_ceremony on ceremony_settings for all using(is_admin()) with check(is_admin());
+drop policy if exists released_results on results;
 create policy released_results on results for select using(
-  frozen=true and exists(select 1 from ceremony_settings where id=true and released=true)
+  frozen=true and exists(
+    select 1 from ceremony_settings
+    where id=true
+      and released=true
+      and (scheduled_at is null or scheduled_at <= now())
+  )
 );
 create policy admin_results on results for all using(is_admin()) with check(is_admin());
 

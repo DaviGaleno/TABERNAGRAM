@@ -25,6 +25,14 @@ export default function CeremonyPage() {
   const [phase, setPhase] = useState<"intro" | "category" | "suspense" | "winner">("intro");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [scheduledAt, setScheduledAt] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -37,7 +45,7 @@ export default function CeremonyPage() {
 
       const { data: release, error: releaseError } = await supabase
         .from("ceremony_settings")
-        .select("released")
+        .select("released,scheduled_at")
         .eq("id", true)
         .single();
       if (cancelled) return;
@@ -47,6 +55,13 @@ export default function CeremonyPage() {
         return;
       }
 
+      if (release.scheduled_at && new Date(release.scheduled_at).getTime() > Date.now()) {
+        setScheduledAt(release.scheduled_at);
+        setLoading(false);
+        return;
+      }
+
+      setScheduledAt(null);
       const { data, error: resultsError } = await supabase
         .from("results")
         .select("*,categories(name,kind,position)")
@@ -84,7 +99,23 @@ export default function CeremonyPage() {
 
     void loadCeremony();
     return () => { cancelled = true; };
-  }, [supabase]);
+  }, [supabase, refreshKey]);
+
+  useEffect(() => {
+    if (!scheduledAt || rows.length || error) return;
+    const remaining = new Date(scheduledAt).getTime() - Date.now();
+    if (remaining <= 0) {
+      setLoading(true);
+      setRefreshKey((key) => key + 1);
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setRefreshKey((key) => key + 1);
+    }, remaining + 250);
+    return () => window.clearTimeout(timer);
+  }, [scheduledAt, rows.length, error]);
 
   useEffect(() => {
     if (!rows.length) return;
@@ -136,6 +167,27 @@ export default function CeremonyPage() {
 
   if (loading) {
     return <main className="ceremony"><div className="ceremony-content"><h2>Preparando a cerimônia…</h2></div></main>;
+  }
+
+  if (scheduledAt && !rows.length) {
+    const remaining = Math.max(0, new Date(scheduledAt).getTime() - now);
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor(remaining / 3600000) % 24;
+    const minutes = Math.floor(remaining / 60000) % 60;
+    const seconds = Math.floor(remaining / 1000) % 60;
+    return (
+      <main className="ceremony">
+        <div className="ceremony-content ceremony-finale">
+          <p className="eyebrow">TABERNAGRAM · cerimônia</p>
+          <h2>Os envelopes serão abertos em</h2>
+          <p className="ceremony-countdown">
+            {days}d {hours}h {minutes}m {seconds}s
+          </p>
+          <p>Hoje, às 17h30 · horário de Brasília</p>
+          <Link className="gold-button" href="/">Voltar ao início</Link>
+        </div>
+      </main>
+    );
   }
 
   if (!rows.length) {

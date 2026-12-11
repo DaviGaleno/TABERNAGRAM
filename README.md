@@ -21,6 +21,7 @@ Preencha `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` no `.env.l
 5. Configure `settings.voting` com datas ISO 8601 e `manual_closed`.
 6. Após o encerramento, execute `calculate_results(false)`.
 7. Valide os resultados e libere a cerimônia com `ceremony_settings.released=true`.
+8. Para agendar a publicação, preencha `ceremony_settings.scheduled_at`; a página mostra a contagem regressiva e o acesso aos resultados só é liberado no horário configurado.
 
 Os códigos são armazenados como SHA-256 no banco. Votos são enviados por RPC com uma sessão temporária e validados no servidor. RLS impede alterações públicas diretas.
 

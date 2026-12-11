@@ -38,6 +38,7 @@ audio{display:none}
 .ceremony-mvp .ceremony-curtain{background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 12px,transparent 12px 30px),linear-gradient(90deg,#270505,#771513 32%,#a01f1a 52%,#57100d 84%,#250505)}
 .ceremony-finale h2{font-size:clamp(44px,8vw,88px)}
 .ceremony-finale p:not(.eyebrow){color:#ded3bf}
+.ceremony-countdown{margin:28px 0;color:var(--gold-light);font-family:Georgia,serif;font-size:clamp(32px,6vw,64px);font-variant-numeric:tabular-nums;text-shadow:0 0 30px rgba(214,173,91,.25)}
 @keyframes ceremonyTitle{from{opacity:0;transform:translateY(18px);filter:blur(6px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes nomineeArrival{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes winnerEntrance{from{opacity:0;transform:scale(.88) translateY(15px);filter:blur(8px)}to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}}
